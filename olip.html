@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5dce3">
+  <meta name="description" content="Sebuah taman tulip kecil, dibuat khusus untukmu.">
+  <title>Sebuah Taman untukmu ♡</title>
+  <style>
+    :root {
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+      color: #704d57;
+      background: #f5dce3;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      background: #f5dce3;
+    }
+
+    .doors {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      perspective: 1300px;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgb(255 247 246 / 80%), transparent 48%),
+        linear-gradient(140deg, #f8e9eb, #eac5d0 60%, #dfb4c2);
+      transition: opacity 900ms ease, visibility 900ms ease;
+    }
+
+    .doors::before,
+    .doors::after {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      border: 1px solid rgb(255 249 245 / 65%);
+      background:
+        repeating-linear-gradient(90deg, transparent 0 18%, rgb(255 255 255 / 9%) 18.3% 18.7%, transparent 19% 36%),
+        linear-gradient(135deg, #d9a8b5, #e9c2cb 52%, #d7a1b0);
+      box-shadow: inset 0 0 45px rgb(124 67 83 / 14%);
+      content: "";
+      transition: transform 1.65s cubic-bezier(.78, 0, .18, 1);
+      backface-visibility: hidden;
+    }
+
+    .doors::before {
+      left: 0;
+      border-right: 3px solid #fff4f1;
+      transform-origin: left center;
+    }
+
+    .doors::after {
+      right: 0;
+      border-left: 3px solid #fff4f1;
+      transform-origin: right center;
+    }
+
+    .trim {
+      position: absolute;
+      z-index: 1;
+      inset: 18px;
+      border: 1px solid rgb(255 249 245 / 50%);
+      pointer-events: none;
+      transition: opacity 400ms ease;
+    }
+
+    .trim::before {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1px;
+      height: 74px;
+      background: #fff5f1;
+      content: "";
+      transform: translate(-50%, -50%);
+    }
+
+    .trim::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 11px;
+      height: 11px;
+      border: 1px solid white;
+      border-radius: 50%;
+      background: #b66e82;
+      box-shadow: 0 0 0 5px rgb(255 248 245 / 25%);
+      content: "";
+      transform: translate(-50%, -50%);
+    }
+
+    .open-button {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      padding: 28px;
+      border: 0;
+      background: transparent;
+      color: #fffaf8;
+      cursor: pointer;
+      text-shadow: 0 2px 18px rgb(112 62 78 / 30%);
+    }
+
+    .open-button:focus-visible {
+      border-radius: 18px;
+      outline: 2px solid white;
+      outline-offset: -5px;
+    }
+
+    .hello {
+      padding-left: .16em;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(4.5rem, 17vw, 10rem);
+      font-weight: 400;
+      letter-spacing: .16em;
+      line-height: 1;
+    }
+
+    .hint {
+      font-size: .75rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      animation: breathe 2s ease-in-out infinite;
+    }
+
+    .doors.is-opening::before { transform: rotateY(-105deg); }
+    .doors.is-opening::after { transform: rotateY(105deg); }
+    .doors.is-opening .trim { opacity: 0; }
+    .doors.is-gone { visibility: hidden; opacity: 0; pointer-events: none; }
+
+    .garden {
+      position: relative;
+      display: grid;
+      min-height: 100vh;
+      min-height: 100svh;
+      place-items: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      isolation: isolate;
+      padding: 28px 16px;
+      opacity: 0;
+      background:
+        radial-gradient(ellipse at 50% 30%, rgb(255 249 236 / 80%), transparent 50%),
+        radial-gradient(ellipse at 15% 65%, rgb(247 191 207 / 50%), transparent 40%),
+        radial-gradient(ellipse at 85% 55%, rgb(255 216 199 / 40%), transparent 40%),
+        linear-gradient(#f3dbe1 0%, #f8e8e1 50%, #d5e4d1 100%);
+      transition: opacity 1s ease 450ms;
+    }
+
+    .garden.is-visible { opacity: 1; }
+
+    .garden::before,
+    .garden::after {
+      position: absolute;
+      z-index: -1;
+      right: -12%;
+      bottom: -5%;
+      left: -12%;
+      height: 30%;
+      border-radius: 50% 50% 0 0;
+      content: "";
+    }
+
+    .garden::before {
+      bottom: 12%;
+      height: 23%;
+      background: linear-gradient(#9db68c, #739779);
+    }
+
+    .garden::after {
+      background: linear-gradient(#91ad82, #668c6e);
+    }
+
+    .flower-field {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .tulip {
+      position: absolute;
+      bottom: var(--bottom);
+      left: var(--left);
+      width: var(--size);
+      height: calc(var(--size) * 2.55);
+      transform-origin: 50% 100%;
+      animation: sway var(--sway) ease-in-out var(--delay) infinite alternate;
+    }
+
+    .stem {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 6%;
+      height: 72%;
+      border-radius: 100% 100% 0 0;
+      background: linear-gradient(90deg, #62866b, #9bb486 55%, #62866b);
+      transform: translateX(-50%);
+    }
+
+    .leaf {
+      position: absolute;
+      bottom: 21%;
+      left: 49%;
+      width: 38%;
+      height: 27%;
+      border-radius: 100% 0 100% 0;
+      background: linear-gradient(135deg, #a9c394, #63886a);
+      transform: rotate(-32deg);
+      transform-origin: 0 100%;
+    }
+
+    .leaf.second {
+      bottom: 32%;
+      transform: rotate(55deg) scale(.8);
+    }
+
+    .bloom {
+      position: absolute;
+      z-index: 2;
+      bottom: 65%;
+      left: 50%;
+      width: 64%;
+      height: 35%;
+      border-radius: 48% 48% 38% 38% / 65% 65% 35% 35%;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--petal) 75%, #a34f68), var(--petal) 52%, color-mix(in srgb, var(--petal) 80%, white));
+      box-shadow: inset 0 -3px 4px rgb(134 65 84 / 12%), 0 3px 8px rgb(145 77 94 / 12%);
+      transform: translateX(-50%);
+    }
+
+    .bloom::before,
+    .bloom::after {
+      position: absolute;
+      top: 10%;
+      width: 54%;
+      height: 75%;
+      border-radius: 60% 60% 38% 40%;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--petal) 80%, white), var(--petal));
+      content: "";
+    }
+
+    .bloom::before { left: -12%; transform: rotate(-18deg); }
+    .bloom::after { right: -12%; transform: rotate(18deg); }
+
+    .center-petal {
+      position: absolute;
+      top: -3%;
+      left: 50%;
+      width: 32%;
+      height: 80%;
+      border-radius: 50%;
+      background: linear-gradient(white, var(--petal));
+      transform: translateX(-50%);
+    }
+
+    .falling-petal {
+      position: absolute;
+      top: -10%;
+      left: var(--left);
+      width: var(--size);
+      height: calc(var(--size) * 1.45);
+      border-radius: 90% 10% 85% 15%;
+      background: linear-gradient(135deg, #fffaf6, var(--petal));
+      opacity: 0;
+      animation: fall var(--duration) linear var(--delay) infinite;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 450px);
+      padding: 30px 26px 26px;
+      border: 1px solid rgb(255 255 255 / 78%);
+      border-radius: 220px 220px 30px 30px;
+      background: rgb(255 249 247 / 78%);
+      box-shadow: 0 24px 75px rgb(112 74 75 / 16%), inset 0 1px white;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      transform: translateY(20px);
+      opacity: 0;
+      transition: opacity 900ms ease, transform 900ms cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .garden.is-visible .card {
+      transform: translateY(0);
+      opacity: 1;
+      transition-delay: 800ms;
+    }
+
+    .kicker {
+      margin: 0 0 10px;
+      color: #b77984;
+      font-size: .68rem;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 19px;
+      color: #a85870;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.9rem, 7vw, 2.7rem);
+      font-weight: 400;
+      line-height: 1.15;
+    }
+
+    h1 span { color: #ce8391; }
+
+    .photo {
+      position: relative;
+      width: min(58%, 205px);
+      aspect-ratio: 4 / 4.7;
+      margin: 0 auto 20px;
+      padding: 8px 8px 25px;
+      overflow: hidden;
+      border: 1px solid #edc3cb;
+      border-radius: 48% 48% 14px 14px;
+      background: #fffdfa;
+      box-shadow: 0 9px 24px rgb(148 82 99 / 17%);
+      transform: rotate(-2deg);
+    }
+
+    .photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 48% 48% 7px 7px;
+      background: linear-gradient(145deg, #f5d9df, #f8e9dc 55%, #dfc7cf);
+      object-fit: cover;
+    }
+
+    .photo-fallback {
+      position: absolute;
+      inset: 8px 8px 25px;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      border-radius: 48% 48% 7px 7px;
+      color: #a96a79;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.5;
+    }
+
+    .photo-fallback[hidden] { display: none; }
+
+    .message {
+      max-width: 350px;
+      margin: 0 auto;
+      color: #785d62;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(.95rem, 3vw, 1.05rem);
+      line-height: 1.8;
+    }
+
+    .message strong {
+      display: block;
+      margin-bottom: 5px;
+      color: #a85870;
+      font-size: 1.08em;
+      font-weight: 400;
+    }
+
+    .signature {
+      margin: 12px 0 0;
+      color: #bf7c89;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: .7; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    @keyframes sway {
+      from { transform: rotate(-4deg); }
+      to { transform: rotate(4deg); }
+    }
+
+    @keyframes fall {
+      0% { opacity: 0; transform: translate3d(0, -5vh, 0) rotate(0); }
+      12% { opacity: .8; }
+      82% { opacity: .65; }
+      100% { opacity: 0; transform: translate3d(10vw, 115vh, 0) rotate(560deg); }
+    }
+
+    @media (max-width: 560px) {
+      .card { width: min(100%, 380px); padding: 25px 20px 22px; }
+      .photo { width: min(53%, 180px); margin-bottom: 16px; }
+      .tulip:nth-child(n + 23) { display: none; }
+    }
+
+    @media (max-height: 700px) {
+      .garden { place-items: start center; }
+      .card { padding-top: 21px; padding-bottom: 19px; }
+      h1 { margin-bottom: 12px; font-size: 1.8rem; }
+      .photo { width: min(37vh, 155px); margin-bottom: 12px; }
+      .message { font-size: .93rem; line-height: 1.6; }
+      .signature { margin-top: 7px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="doors" id="doors" aria-label="Pintu menuju taman tulip">
+    <div class="trim" aria-hidden="true"></div>
+    <button class="open-button" id="open-button" type="button" aria-label="Buka pintu menuju taman tulip">
+      <span class="hello">HALO</span>
+      <span class="hint">Klik untuk membuka</span>
+    </button>
+  </section>
+
+  <main class="garden" id="garden" aria-label="Taman bunga tulip">
+    <div class="flower-field" id="flower-field" aria-hidden="true"></div>
+    <article class="card">
+      <p class="kicker">Sebuah taman kecil untukmu</p>
+      <h1>Selamat Datang,<br><span>Tuan Putri ♡</span></h1>
+      <div class="photo">
+        <img id="portrait" src="foto-aku.jpg" alt="Foto kenangan kita">
+        <div class="photo-fallback" id="photo-fallback" hidden>Tambahkan foto<br>foto-aku.jpg ♡</div>
+      </div>
+      <p class="message">
+        <strong>Semangat, ya, Tuan Putri! ♡</strong>
+        Episodenya masih panjang dan ending-nya akan indah. Pelan-pelan saja—kamu pasti bisa melewati semuanya.
+      </p>
+      <p class="signature">Dengan banyak kasih, untukmu ♡</p>
+    </article>
+  </main>
+
+  <script>
+    const doors = document.querySelector("#doors");
+    const openButton = document.querySelector("#open-button");
+    const garden = document.querySelector("#garden");
+    const flowerField = document.querySelector("#flower-field");
+    const portrait = document.querySelector("#portrait");
+    const photoFallback = document.querySelector("#photo-fallback");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const colors = ["#ed9eaf", "#d87894", "#fff4ed", "#f2b8a9", "#c96382"];
+    let opened = false;
+
+    function makeGarden() {
+      for (let index = 0; index < 38; index += 1) {
+        const flower = document.createElement("span");
+        const size = 30 + Math.random() * 48;
+        flower.className = "tulip";
+        flower.style.setProperty("--left", `${Math.random() * 100}%`);
+        flower.style.setProperty("--bottom", `${Math.random() * 4 - 1}%`);
+        flower.style.setProperty("--size", `${size}px`);
+        flower.style.setProperty("--petal", colors[Math.floor(Math.random() * colors.length)]);
+        flower.style.setProperty("--sway", `${3 + Math.random() * 3}s`);
+        flower.style.setProperty("--delay", `${Math.random() * -5}s`);
+        flower.innerHTML = '<span class="stem"></span><span class="leaf"></span><span class="leaf second"></span><span class="bloom"><span class="center-petal"></span></span>';
+        flowerField.append(flower);
+      }
+
+      if (reducedMotion.matches) return;
+      for (let index = 0; index < 18; index += 1) {
+        const petal = document.createElement("span");
+        petal.className = "falling-petal";
+        petal.style.setProperty("--left", `${Math.random() * 100}%`);
+        petal.style.setProperty("--size", `${8 + Math.random() * 10}px`);
+        petal.style.setProperty("--petal", colors[Math.floor(Math.random() * colors.length)]);
+        petal.style.setProperty("--duration", `${9 + Math.random() * 9}s`);
+        petal.style.setProperty("--delay", `${Math.random() * -16}s`);
+        flowerField.append(petal);
+      }
+    }
+
+    openButton.addEventListener("click", () => {
+      if (opened) return;
+      opened = true;
+      makeGarden();
+      doors.classList.add("is-opening");
+      garden.classList.add("is-visible");
+      window.setTimeout(() => doors.classList.add("is-gone"), 1750);
+    });
+
+    portrait.addEventListener("error", () => {
+      portrait.hidden = true;
+      photoFallback.hidden = false;
+    });
+  </script>
+</body>
+</html>
